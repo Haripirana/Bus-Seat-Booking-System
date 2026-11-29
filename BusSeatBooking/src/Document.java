@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+
 abstract class Document {
     public abstract void printReceipt();
 }
@@ -7,10 +9,10 @@ class Booking extends Document {
     private Customer customer;
     private Bus bus;
     private Seat seat;
-    private String bookingDate;
+    private LocalDate bookingDate;
     private double amountPaid;
 
-    public Booking(String bookingId, Customer customer, Bus bus, Seat seat, String bookingDate, double amountPaid) {
+    public Booking(String bookingId, Customer customer, Bus bus, Seat seat, LocalDate bookingDate, double amountPaid) {
         this.bookingId = bookingId;
         this.customer = customer;
         this.bus = bus;
@@ -19,7 +21,7 @@ class Booking extends Document {
         this.amountPaid = amountPaid;
     }
 
-    // abstract print method overridden by Booking subclass
+    // abstract print method override by Booking subclass
     @Override
     public void printReceipt() {
         System.out.println("\n==========================================");
@@ -35,6 +37,7 @@ class Booking extends Document {
         System.out.printf("Total Paid   : Rs. %.2f\n", amountPaid);
         System.out.println("==========================================\n");
     }
+
 
     public String getBookingId() { return bookingId; }
     public Bus getBus() { return bus; }

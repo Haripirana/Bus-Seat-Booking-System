@@ -21,7 +21,7 @@ class BusRoute {
 
     public String getRouteDetails() {
         return String.format("[%s] %11s -> %-11s | Dep: %s | Arr: %s | Fare: Rs. %.2f",
-                routeId, source, destination, depTime, arrTime, baseFare);
+                routeId, source, destination, depTime, arrTime, baseFare); // R01 ,
     }
 
     public String getRouteId() { return routeId; }

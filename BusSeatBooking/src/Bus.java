@@ -15,7 +15,7 @@ class Bus {
     }
 
     public void updateAvailableSeats(int change) {
-        this.avSeats -= change;
+        this.avSeats += change;
     }
 
     public Seat getSeatByNumber(String seatNum) {
@@ -36,7 +36,7 @@ class Bus {
 
     private String formatSeatCell(Seat s) {
         if (s.isBooked()) {
-            char g = s.getOccupantGender().charAt(0); //char at 0 means always M / F / O
+            char g = s.getOccupantGender().charAt(0); //char at 0 means always M / F / U
             return String.format("[%s:X(%c)]", s.getSeatNum(), g);
         } else {
             return String.format("[%s:Open]", s.getSeatNum());
@@ -50,7 +50,7 @@ class Bus {
         System.out.println(" [ FRONT DOOR ]                       [   DRIVER   ]");
         System.out.println("--------------------------------------------------------");
 
-        int regularSeatCount = totalSeats - 5; //preserving 5 seats for back side
+        int regularSeatCount = totalSeats - 5; //preserving 5 seats for back side ,total seat 53
         int index = 0;
 
         while (index < regularSeatCount) {
@@ -66,14 +66,14 @@ class Bus {
 
         //here i creating 5 rear seats with formation and spacing this will generate for every buses
         System.out.println("--------------------------------------------------------");
-        for (int i = regularSeatCount; i < totalSeats; i++) {
+        for (int i = regularSeatCount; i < totalSeats; i++) { //48-53 (5)
             System.out.printf(" %-10s", formatSeatCell(seats[i]));
         }
         System.out.println("\n                    [ REAR BENCH ]                     ");
         System.out.println("========================================================");
     }
 
-    public String getBusNum() { return busNum; }
+    public String getBusNum() { return this.busNum; }
     public BusRoute getRoute() { return route; }
     public int getTotalSeats() { return totalSeats; }
     public int getAvSeats() { return avSeats; }

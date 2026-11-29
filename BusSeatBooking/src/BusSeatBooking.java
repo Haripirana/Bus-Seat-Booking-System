@@ -1,4 +1,5 @@
 import java.util.Scanner;
+import java.time.LocalDate;
 
 public class BusSeatBooking {
     private static BookingManager systemController = new BookingManager();
@@ -7,7 +8,8 @@ public class BusSeatBooking {
     public static void main(String[] args) {
         System.out.println("==========================================");
         System.out.println("    WELCOME TO BUS SEAT BOOKING SYSTEM    ");
-        System.out.println("==========================================");
+        System.out.printf("         FOR TODAY - %tF                  ", systemController.getTodayDate());
+        System.out.println("\n==========================================");
 
         int choice = 0;
         while (choice != 5) {
@@ -58,21 +60,22 @@ public class BusSeatBooking {
         scanner.close();
     }
 
+
     // Flow 1: Route Search & Seat Inspection
     private static void handleRouteSearchAndSeatInspection() {
-        System.out.println("\n--- Available Routes ---");
-        Bus[] allBuses = systemController.getAllBuses();
+        System.out.printf("\n--- Available Routes Today %tF ---", systemController.getTodayDate());
+        Bus[] allBuses = systemController.getAllBuses(); //<- 4 bus object
         for (int i = 0; i < allBuses.length; i++) {
-            Bus b = allBuses[i];
+            Bus b = allBuses[i]; //one by one object save
             System.out.println("Bus: " + b.getBusNum() + " | " + b.getRoute().getRouteDetails() + " | Available Seats: " + b.getAvSeats());
-        }
+        }                                           //R01 -> [R01]      Jaffna -> Colombo     | Dep: 08:00 PM | Arr: 04:00 AM | Fare: Rs. 2800.00
 
         System.out.print("\nEnter Source City (e.g. Colombo): ");
         String source = scanner.nextLine();
         System.out.print("Enter Destination City (e.g. Jaffna): ");
         String dest = scanner.nextLine();
 
-        Bus[] results = systemController.searchBuses(source, dest);
+        Bus[] results = systemController.searchBuses(source, dest);//results[0] results[1]
         if (results.length == 0) {
             System.out.println("No buses found.");
             return;
@@ -84,7 +87,7 @@ public class BusSeatBooking {
 
         System.out.print("Enter Bus Number to inspect seat layout: ");
         String busNum = scanner.nextLine();
-        Bus selectedBus = systemController.getBusByNumber(busNum);
+        Bus selectedBus = systemController.getBusByNumber(busNum); //object NG-5171
 
         if (selectedBus != null) {
             selectedBus.displaySeatLayout();
@@ -122,8 +125,8 @@ public class BusSeatBooking {
         System.out.print("Enter 10-digit Contact Number: ");
         String conNum = scanner.nextLine();
 
-        System.out.print("Enter Travel Date (YYYY-MM-DD): ");
-        String date = scanner.nextLine();
+        //System.out.print("Enter Travel Date (YYYY-MM-DD): ");
+        LocalDate date = systemController.getTodayDate();
 
         double fare = selectedBus.getRoute().calculateTotalPrice(1);
         System.out.printf("Ticket Fare is Rs. %.2f. Confirm payment? (yes/no): ", fare);
@@ -135,8 +138,8 @@ public class BusSeatBooking {
             if (booking != null) {
                 System.out.println("\nPayment Successful! Reservation Confirmed.");
 
-                // Polymorphic method call via abstract class reference type
-                Document doc = booking;
+                // method call via abstract class reference type
+                Document doc = booking; // runtime polymorphism reference type object
                 doc.printReceipt();
             }
         } else {
@@ -151,7 +154,7 @@ public class BusSeatBooking {
         systemController.cancelBooking(bookingId);
     }
 
-    // Flow 4: Print current datas
+    // Flow 4: Print current data
     private static void printcount() {
         System.out.println("Current bus count: " + systemController.getBusCount() + "\tCurrent booking count: " + systemController.getBookingCount());
     }
@@ -164,14 +167,14 @@ class BookingManager {
     private int bookingCount;
 
     private int bookingCounter = 1001;
-    private int customerCounter = 501;
+    private int customerCounter = 501; // CUS-501 CUS-502
 
     public BookingManager() {
         this.busList = new Bus[20]; //array thats hold 20 empty objects privately
         this.busCount = 0;
         this.bookingList = new Booking[500]; //array thats hold 500 empty objects privately
         this.bookingCount = 0;
-        seedSampleData();//access a private method inside this class
+        seedSampleData();//access a private method inside this class to load data
     }
 
     private void seedSampleData() {
@@ -182,8 +185,8 @@ class BookingManager {
 
         addBus(new Bus("NG-5171", r1, 53)); //access a private method inside this class
         addBus(new Bus("NG-1616", r2, 53));
-        addBus(new Bus("ND 9818", r3, 33));
-        addBus(new Bus("ND 5446", r4, 33));
+        addBus(new Bus("ND-9818", r3, 33));
+        addBus(new Bus("ND-5446", r4, 33));
     }//only use with in this class
 
     private void addBus(Bus bus) {
@@ -201,12 +204,12 @@ class BookingManager {
             }
         }
 
-        Bus[] matched = new Bus[matchCount];
-        int idx = 0;
+        Bus[] matched = new Bus[matchCount]; //object array
+        int index = 0;
         for (int i = 0; i < busCount; i++) {
             if (busList[i].getRoute().getSource().equalsIgnoreCase(source.trim()) &&
                     busList[i].getRoute().getDestination().equalsIgnoreCase(destination.trim())) {
-                matched[idx++] = busList[i];
+                matched[index++] = busList[i];
             }
         }
         return matched; //return type Bus object matched[0-19]
@@ -221,24 +224,31 @@ class BookingManager {
         return null;
     }
 
-    public Booking reserveSeat(Bus bus, String seatNum, String name, int age, String gen, String conNum, String date) {
+    public Booking reserveSeat(Bus bus, String seatNum, String name, int age, String gen, String conNum, LocalDate date) {
         if (bookingCount >= bookingList.length) {
-            System.out.println("Error: System booking storage is full.");
+            System.out.println("Error: System booking storage is full");
             return null;
+        }
+
+        if (!(conNum.matches("07[01567]\\d{7}"))) {
+            System.out.println("Error: Entered Contact No is in valid");
+            return null;
+            //check phone number is in 10 digit by "\\d{10}" or we can use "07\\d{8}" or "\\+947[01567]\\d{7}" also
         }
 
         Seat seat = bus.getSeatByNumber(seatNum);
         if (seat == null || seat.isBooked()) {
-            System.out.println("Error: Seat is invalid or reserved.");
+            System.out.println("Error: Seat is invalid or reserved");
             return null;
         }
+
 
         String cusId = "CUS-" + (customerCounter++); //now CUS-501 next will CUS-502
         Customer customer = new Customer(cusId, name, age, gen, conNum);
 
         double totalFare = bus.getRoute().calculateTotalPrice(1);
         seat.reserveSeat(customer.getGen());
-        bus.updateAvailableSeats(1);
+        bus.updateAvailableSeats(-1);
 
         String bookingId = "BKG-" + (bookingCounter++); //now BKG-1001 next will BKG-1002
         Booking newBooking = new Booking(bookingId, customer, bus, seat, date, totalFare);
@@ -274,7 +284,7 @@ class BookingManager {
     }
 
     public Bus[] getAllBuses() {
-        Bus[] activeBuses = new Bus[busCount];
+        Bus[] activeBuses = new Bus[busCount]; //object array 20 bus null -> 4 object
         System.arraycopy(busList, 0, activeBuses, 0, busCount);
         return activeBuses;
     }
@@ -287,4 +297,9 @@ class BookingManager {
         return this.bookingCount;
     }
 
+    public LocalDate getTodayDate() {
+        return LocalDate.now();
+    }
+
 }
+
